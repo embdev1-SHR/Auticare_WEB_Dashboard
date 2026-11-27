@@ -1,3 +1,4 @@
+import useClinicalAccess from "../../../../util/helpers/useClinicalAccess";
 import { useRouter } from "next/router";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -9,6 +10,7 @@ import ScreeningList from "./screeningList.component";
 import StartScreening from "./startScreening.component";
 
 const Screening = () => {
+  const { canEdit } = useClinicalAccess();
 
   const searchParam = useSelector(selectSearchKey);
   const dispatch = useDispatch();
@@ -55,7 +57,7 @@ const Screening = () => {
             <Search searchHandle={searchHandle} />
           </div>
           <DropdownComponent color={"secondary"} name={"Export"} items={["Excel", "CSV", "JSON", "XML"]} names={"patient Screening"} />
-          <StartScreening />
+          {canEdit && <StartScreening />}
         </div>
       </div>
       <div className='tab_data_table table-responsive'>

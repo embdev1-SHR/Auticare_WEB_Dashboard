@@ -9,7 +9,7 @@ import {
   getClassStudentsService,
   getActivityService, getHeatmapService, getTimeSeriesService,
   getLiveSessionsService, getSessionDetailService, getPatientSessionsService,
-  getRecentSessionsService,
+  getRecentSessionsService, getCenterPatientsService, assignStudentService,
 } from "../../services/blueroom.services";
 import { fetchAllCentersService } from "../../services/center.services";
 import SessionDetailModal from "../../components/blueroom/session-detail-modal";
@@ -42,6 +42,11 @@ function BlueroomPage() {
   const [activeClass, setActiveClass] = useState(null);
   const [students, setStudents] = useState([]);
   const [studentsLoading, setStudentsLoading] = useState(false);
+  // Add / move student
+  const [centerPatients, setCenterPatients] = useState([]);
+  const [pickPatientId, setPickPatientId] = useState("");
+  const [assignMsg, setAssignMsg] = useState({ text: "", ok: true });
+  const [assigning, setAssigning] = useState(false);
 
   const [filters, setFilters] = useState({ from: weekAgo, to: today, classId: "" });
   const [activity, setActivity] = useState([]);
@@ -157,11 +162,31 @@ function BlueroomPage() {
 
   async function openStudents(cls) {
     setActiveClass(cls); setStudents([]); setStudentsLoading(true);
+    setPickPatientId(""); setAssignMsg({ text: "", ok: true });
     try {
-      const sr = await getClassStudentsService(cls.ClassID, cParam());
+      const [sr, pr] = await Promise.all([
+        getClassStudentsService(cls.ClassID, cParam()),
+        getCenterPatientsService(cParam()).catch(() => null),
+      ]);
       setStudents(sr?.data?.results?.data || []);
+      setCenterPatients(pr?.data?.results?.data || []);
     } catch (_) {}
     setStudentsLoading(false);
+  }
+
+  async function handleAssignStudent(e) {
+    e.preventDefault();
+    if (!activeClass || !pickPatientId) return;
+    setAssigning(true);
+    try {
+      await assignStudentService(activeClass.ClassID, pickPatientId, cParam());
+      setAssignMsg({ text: "Student added to this class.", ok: true });
+      await openStudents(activeClass);
+      setAssignMsg({ text: "Student added to this class.", ok: true });
+    } catch (err) {
+      setAssignMsg({ text: err?.response?.data?.errors?.message || "Could not add student.", ok: false });
+    }
+    setAssigning(false);
   }
 
   async function loadAnalytics() {
@@ -475,21 +500,53 @@ function BlueroomPage() {
                           <button className="btn btn-sm btn-outline-secondary" onClick={() => setActiveClass(null)}>Close</button>
                         </div>
                         <p className="text-muted small mb-3">
-                          Students are the patients assigned to this department. To add or move a student,
-                          set their department on the <strong>Patients</strong> page.
+                          Students are the patients assigned to this department. A child is in one class at a
+                          time — adding them here moves them out of their previous class.
                         </p>
+                        <form className="d-flex gap-2 align-items-center flex-wrap mb-3" onSubmit={handleAssignStudent}>
+                          <select
+                            className="form-select form-select-sm"
+                            style={{ maxWidth: 340 }}
+                            value={pickPatientId}
+                            onChange={(e) => { setPickPatientId(e.target.value); setAssignMsg({ text: "", ok: true }); }}
+                          >
+                            <option value="">— Add / move a student —</option>
+                            {centerPatients
+                              .filter((p) => Number(p.DepartmentID) !== Number(activeClass.ClassID))
+                              .map((p) => (
+                                <option key={p.PatientID} value={p.PatientID}>
+                                  {p.PatientName}{p.DepartmentName ? ` (now in ${p.DepartmentName})` : " (no class)"}
+                                </option>
+                              ))}
+                          </select>
+                          <button className="btn btn-sm btn-primary" type="submit" disabled={!pickPatientId || assigning}>
+                            {assigning ? "Adding…" : "Add to class"}
+                          </button>
+                          {assignMsg.text && (
+                            <span className={`small ${assignMsg.ok ? "text-success" : "text-danger"}`}>{assignMsg.text}</span>
+                          )}
+                        </form>
                         {studentsLoading ? (
                           <p className="text-muted small">Loading…</p>
                         ) : students.length === 0 ? (
                           <p className="text-muted small">No patients assigned to this department yet.</p>
                         ) : (
                           <table className="table table-sm mb-0" style={{ maxWidth: 480 }}>
-                            <thead><tr><th style={{ width: 60 }}>#</th><th>Student Name</th></tr></thead>
+                            <thead><tr><th style={{ width: 60 }}>#</th><th>Student Name</th><th></th></tr></thead>
                             <tbody>
                               {students.map((s, i) => (
                                 <tr key={s.StudentID}>
                                   <td className="text-muted">{i + 1}</td>
                                   <td>{s.StudentName}</td>
+                                  <td className="text-end">
+                                    <button
+                                      type="button"
+                                      className="btn btn-sm btn-link p-0"
+                                      onClick={() => setReportSearch(s.StudentName)}
+                                    >
+                                      Sessions →
+                                    </button>
+                                  </td>
                                 </tr>
                               ))}
                             </tbody>

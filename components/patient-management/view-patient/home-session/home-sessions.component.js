@@ -1,3 +1,4 @@
+import useClinicalAccess from "../../../../util/helpers/useClinicalAccess";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Layout from "../../../../components/shared/layout";
@@ -12,6 +13,7 @@ import { listHomeSession, patientIsLoading, selectHomeSessionEdit } from "../../
 import ViewResource from "./view-resource.component";
 
 const HomeSession = () => {
+  const { canEdit } = useClinicalAccess();
 
   const dispatch = useDispatch();
   const loading = useSelector(patientIsLoading);
@@ -32,7 +34,7 @@ const HomeSession = () => {
           <h3>Sessions List</h3>
         </div>
         <div className='tab_actions'>
-          <AddMedia PatientId={PatientId}/>
+          {canEdit && <AddMedia PatientId={PatientId}/>}
         </div>
       </div>
       <div className='tab_data_table table-responsive'>

@@ -1,3 +1,4 @@
+import useClinicalAccess from "../../../../util/helpers/useClinicalAccess";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 import { ProbeData } from "../../../therapist-component/patient/features/probeData.component";
@@ -10,6 +11,7 @@ import Loader from "../../../../components/shared/loader";
 import { useSelector } from "react-redux";
 
 const ProbeDataSheet = () => {
+  const { canEdit } = useClinicalAccess();
   const router = useRouter();
   const dispatch = useDispatch();
   const { PatientId } = router.query;
@@ -36,7 +38,7 @@ const ProbeDataSheet = () => {
           {/* <button type='button' className='btn btn-primary btn-md waves-effect waves-light action_btn' onClick={() => router.push(`${PatientId}/probdata`)}>
             Start Prob Data
           </button> */}
-          <CreateTarget />
+          {canEdit && <CreateTarget />}
         </div>
       </div>
       {/* <div className='vertical_tab'>

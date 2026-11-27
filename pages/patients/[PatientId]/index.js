@@ -31,9 +31,31 @@ const PatientDetails = () => {
     
   }, [Patient, dispatch]);
 
-  return Patient === null || IsLoading ? (
-    <Loader />
-  ) : (
+  if (Patient === null || IsLoading) return <Loader />;
+
+  // The API returns [] (or the request fails) when this login may not see the
+  // patient. Say so, instead of rendering an empty profile.
+  if (!Array.isArray(Patient) || !Patient.length) {
+    return (
+      <Layout>
+        <div className='page-content'>
+          <div className='card'>
+            <div className='card-body text-center py-5'>
+              <h5 className='mb-2'>Patient not available</h5>
+              <p className='text-muted mb-3'>
+                This patient could not be found, or isn&apos;t linked to your center.
+              </p>
+              <button type='button' className='btn btn-secondary' onClick={() => router.push("/patients")}>
+                Back to Patients
+              </button>
+            </div>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
+
+  return (
     <Layout>
       <div className='page-content'>
         <PatientHeader patient={Patient} />

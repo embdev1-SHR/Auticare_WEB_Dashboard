@@ -6,7 +6,7 @@ function PatientTabNavigation(props) {
   const { customActiveTab, toggleCustomJustified, hasErrors, isTherapistManagementAccess } = props;
   const isEdit = useSelector(selectpatientIsEdit);
 
-  const NavArr = isTherapistManagementAccess && !isEdit ?["Basic Details", "Historical Data", "Screening", "Assessments", "Plan", "Sessions", "Home Sessions ", "Reports", "Probe Datasheet", "Comments"]:["Basic Details", "Historical Data"];
+  const NavArr = isTherapistManagementAccess && !isEdit ?["Basic Details", "Historical Data", "Screening", "Assessments", "Plan", "Sessions", "Home Sessions ", "Reports", "Probe Datasheet", "Comments", "Blueroom"]:["Basic Details", "Historical Data"];
 
   return (
     <Nav tabs className='nav-tabs-custom nav-justified'>

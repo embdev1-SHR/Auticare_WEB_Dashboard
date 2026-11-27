@@ -17,8 +17,9 @@ import Sessions from "./session/sessions.component";
 import Reports from "./reports.component";
 import ProbeDataSheet from "./probedata/probeDataSheet.component";
 import Comments from "./comments/comments.component";
-import { selectRoleBasedModules } from "../../../store/slice/auth.slice";
 import HomeSession from "./home-session/home-sessions.component";
+import BlueroomSessions from "./blueroom-sessions.component";
+import useClinicalAccess from "../../../util/helpers/useClinicalAccess";
 
 function ViewPatientDetails() {
   //const [customActiveTab, setCustomActiveTab] = useState(1);
@@ -30,10 +31,9 @@ function ViewPatientDetails() {
 
 
 
-  const roleBasedModules = useSelector(selectRoleBasedModules);
-  const isTherapistManagementAccess = roleBasedModules.some(
-    (module) => module.ModuleName === "TherapistPatientSection"
-  );
+  // Center / admins now see the full clinical record (read-only); previously
+  // these tabs were hidden for everyone without the therapist module.
+  const { canView: isTherapistManagementAccess } = useClinicalAccess();
   useEffect(() => {
     dispatch(getAllCountries());
   }, [dispatch]);
@@ -89,6 +89,9 @@ function ViewPatientDetails() {
             </TabPane>
             <TabPane tabId={10} className="p-3">
             <Comments />
+            </TabPane>
+            <TabPane tabId={11} className="p-3">
+              {customActiveTab === 11 ? <BlueroomSessions /> : null}
             </TabPane>
           </>
         ):null}

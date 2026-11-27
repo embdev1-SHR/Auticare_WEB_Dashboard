@@ -1,3 +1,4 @@
+import useClinicalAccess from "../../../../util/helpers/useClinicalAccess";
 import { useRouter } from "next/router";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
@@ -7,6 +8,7 @@ import moment from "moment";
 import Alert from "../../../shared/alert";
 
 const SessionListActions = ({ session }) => {
+  const { canEdit } = useClinicalAccess();
   const router = useRouter();
   const { PatientId } = router.query;
   const [isOpen, setIsOpen] = useState(false);
@@ -62,9 +64,9 @@ const SessionListActions = ({ session }) => {
         <i className='mdi mdi-dots-vertical'></i>
       </DropdownToggle>
       <DropdownMenu style={{ marginBottom: "-70%", marginRight: "10%" }}>
-        <DropdownItem onClick={handleStartSession}>{createFormatDate(session.SessionDate) > date ? "Start" : createFormatDate(session.SessionDate) == date ? "Start" : "View"} Session</DropdownItem>
+        {canEdit && <DropdownItem onClick={handleStartSession}>{createFormatDate(session.SessionDate) > date ? "Start" : createFormatDate(session.SessionDate) == date ? "Start" : "View"} Session</DropdownItem>}
         <DropdownItem onClick={handleSessionReport}>Session Report</DropdownItem>
-        <DropdownItem onClick={onHandleDelete}>Delete</DropdownItem>
+        {canEdit && <DropdownItem onClick={onHandleDelete}>Delete</DropdownItem>}
       </DropdownMenu>
     </Dropdown>
     {alert ? <Alert onHandleConfirm={handleDelete} onDelete={onDelete} /> : null}

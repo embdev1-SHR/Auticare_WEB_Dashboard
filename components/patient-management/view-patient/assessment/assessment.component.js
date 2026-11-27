@@ -1,8 +1,10 @@
+import useClinicalAccess from "../../../../util/helpers/useClinicalAccess";
 import { useState } from "react";
 import AssessmentMainList from "./assessmentList.component";
 import StartAssessment from "./startAssessment.component";
 
 const Assessment = () => {
+  const { canEdit } = useClinicalAccess();
   const [activeTab, setActiveTab] = useState(1);
   const toggleTab = (tab) => {
     if (activeTab !== tab) {
@@ -15,7 +17,7 @@ const Assessment = () => {
         <div className='tab_title'>
           <h3>Assessment List</h3>
         </div>
-        <StartAssessment />
+        {canEdit && <StartAssessment />}
       </div>
       <AssessmentMainList />
     </>

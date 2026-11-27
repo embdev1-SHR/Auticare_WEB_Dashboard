@@ -1,3 +1,4 @@
+import useClinicalAccess from "../../../../util/helpers/useClinicalAccess";
 import { ErrorMessage, FastField, Field, Formik } from "formik";
 import { useRouter } from "next/router";
 import { useDispatch, useSelector } from "react-redux";
@@ -13,6 +14,7 @@ const contentSchema = yup.object().shape({
 });
 
 const Comments = () => {
+  const { canEdit } = useClinicalAccess();
 
   const initialValues = { Comment: "" };
   const [StateInitialValue, setStateInitialValue] = useState(initialValues);
@@ -75,6 +77,7 @@ const Comments = () => {
                 <h3>Comments</h3>
               </div>
             </div>
+            {canEdit && (
             <div
               className='mb-3 p-2'
               style={{
@@ -101,6 +104,7 @@ const Comments = () => {
                 </Button>
               </div>
             </div>
+            )}
             <CommentsList />
           </>
         )}

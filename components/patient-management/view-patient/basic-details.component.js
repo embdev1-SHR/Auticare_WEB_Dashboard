@@ -16,6 +16,9 @@ import "flatpickr/dist/flatpickr.css";
 import Flatpickr from "react-flatpickr";
 import { useRouter } from "next/router";
 import FileDropZoneForm from "../../shared/filedropzoneform";
+import { selectRole } from "../../../store/slice/auth.slice";
+import { getAllDepartments, selectDepartmentList } from "../../../store/slice/department.slice";
+import { getAllTherapists, selectTherapistList } from "../../../store/slice/therapist.slice";
 
 function BasicDetails() {
   const dispatch = useDispatch();
@@ -23,10 +26,27 @@ function BasicDetails() {
 
   let patient = useSelector(selectPatientDetails);
 
-console.log("patient ****",patient);
-
   const isEdit = useSelector(selectpatientIsEdit);
-  patient = patient[0]
+  patient = Array.isArray(patient) ? patient[0] : undefined;
+
+  // Class (department) + therapist assignment. Therapist logins can move a
+  // child between classes; changing the therapist is a center/admin action
+  // (the API enforces the same rule).
+  const role = useSelector(selectRole);
+  const canAssignTherapist = ["SuperAdmin", "ClientAdmin", "Center"].includes(role);
+  useEffect(() => {
+    if (!isEdit) return;
+    dispatch(getAllDepartments());
+    if (canAssignTherapist) dispatch(getAllTherapists());
+  }, [isEdit, canAssignTherapist, dispatch]);
+  const departmentOptions = (useSelector(selectDepartmentList) || []).map((d) => ({
+    value: d.DepartmentID,
+    label: d.DepartmentName,
+  }));
+  const therapistOptions = (useSelector(selectTherapistList) || []).map((t) => ({
+    value: t.TherapistID,
+    label: t.Name,
+  }));
   const [countryCode, setCountryCode] = useState("in");
   const [parentPhone, setParentPhone] = useState("");
 
@@ -188,7 +208,7 @@ console.log("values ****",values);
 
   return (
     <Formik initialValues={patient} validationSchema={PatientValidationSchema} onSubmit={onSubmit}>
-      {({ handleSubmit, isSubmitting, errors, touched, setFieldTouched, setFieldValue, handleBlur }) => (
+      {({ handleSubmit, isSubmitting, errors, touched, setFieldTouched, setFieldValue, handleBlur, values }) => (
         <div>
           <fieldset disabled={isEdit ? false : true}>
             <Row>
@@ -433,6 +453,47 @@ console.log("values ****",values);
                   </Label>
                   <Field type='text' name='Pincode' id='pincode-input1' placeholder='Enter Pincode ' className='form-control' />
                   {errors.Pincode && touched.Pincode ? <ErrorMessage className='text-danger small' name='Pincode' component='div' /> : null}
+                </div>
+              </Col>
+            </Row>
+            {/* Assignment: the class (department) is also the child's Blueroom class. */}
+            <Row>
+              <Col lg='6'>
+                <div className='mb-4'>
+                  <Label className='form-label' htmlFor='patient-department'>
+                    Class / Department
+                  </Label>
+                  <Select
+                    inputId='patient-department'
+                    options={departmentOptions}
+                    value={departmentOptions.find((o) => Number(o.value) === Number(values.DepartmentID)) ||
+                      (patient?.DepartmentName ? { value: patient.DepartmentID, label: patient.DepartmentName } : null)}
+                    placeholder='Select class'
+                    onChange={(opt) => setFieldValue("DepartmentID", opt.value)}
+                    styles={selectStyles}
+                    isDisabled={!isEdit}
+                  />
+                </div>
+              </Col>
+              <Col lg='6'>
+                <div className='mb-4'>
+                  <Label className='form-label' htmlFor='patient-therapist'>
+                    Therapist
+                  </Label>
+                  {canAssignTherapist ? (
+                    <Select
+                      inputId='patient-therapist'
+                      options={therapistOptions}
+                      value={therapistOptions.find((o) => Number(o.value) === Number(values.TherapistID)) ||
+                        (patient?.TherapistName ? { value: patient.TherapistID, label: patient.TherapistName } : null)}
+                      placeholder='Select therapist'
+                      onChange={(opt) => setFieldValue("TherapistID", opt.value)}
+                      styles={selectStyles}
+                      isDisabled={!isEdit}
+                    />
+                  ) : (
+                    <input className='form-control' id='patient-therapist' value={patient?.TherapistName || "Not assigned"} disabled readOnly />
+                  )}
                 </div>
               </Col>
             </Row>

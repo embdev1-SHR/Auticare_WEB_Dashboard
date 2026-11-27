@@ -1,3 +1,4 @@
+import useClinicalAccess from "../../../../util/helpers/useClinicalAccess";
 import CreatePlan from "./createPlan.component";
 import InterventionPlan from "./interventionPlan.component";
 import { useEffect, useState } from "react";
@@ -18,6 +19,7 @@ import { Badge, Button, Col, Row } from "reactstrap";
 import moment from "moment";
 
 const Plan = () => {
+  const { canEdit } = useClinicalAccess();
   const router = useRouter();
   const { PatientId } = router.query;
   const dispatch = useDispatch();
@@ -117,7 +119,7 @@ const Plan = () => {
               <h5 className="mb-0">Intervention Plan</h5>
             </Col>
             <Col md="6" className="text-end">
-              <CreatePlan />
+              {canEdit && <CreatePlan />}
             </Col>
           </Row>
 

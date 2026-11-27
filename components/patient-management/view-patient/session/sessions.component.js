@@ -1,3 +1,4 @@
+import useClinicalAccess from "../../../../util/helpers/useClinicalAccess";
 import { useEffect, useState } from "react";
 import CreateSession from "./createSession.component";
 import SessionList from "./sessionList.component";
@@ -11,6 +12,7 @@ import Search from "../../../shared/search";
 import { selectSearchKey, setSearchKey } from "../../../../store/slice/subscription.slice";
 
 const Sessions = () => {
+  const { canEdit } = useClinicalAccess();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const searchParam = useSelector(selectSearchKey);
   const data = useSelector(selectSessionList);
@@ -53,7 +55,7 @@ const Sessions = () => {
         <div className='tab_actions'>
           <Search searchHandle={searchHandle} />
           <DropdownComponent color={"secondary"} name={"Export"} items={["Excel", "CSV", "JSON", "XML"]} names={"patient Session"} />
-          <CreateSession />
+          {canEdit && <CreateSession />}
         </div>
       </div>
       {loading ? (

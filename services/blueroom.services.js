@@ -14,6 +14,14 @@ export const setDepartmentAuthService = (classId, data, centerID) =>
 export const getClassStudentsService = (classId, centerID) =>
   Axios.get(`/api/v1/blueroom/classes/${classId}/students${base(centerID)}`);
 
+// All patients of the center with their current class (for the picker).
+export const getCenterPatientsService = (centerID) =>
+  Axios.get(`/api/v1/blueroom/patients${base(centerID)}`);
+
+// Put a patient into this class (moves them out of their previous one).
+export const assignStudentService = (classId, patientId, centerID) =>
+  Axios.put(`/api/v1/blueroom/classes/${classId}/students/${patientId}${base(centerID)}`);
+
 export const getLiveSessionsService = (centerID) =>
   Axios.get(`/api/v1/blueroom/live${base(centerID)}`);
 
